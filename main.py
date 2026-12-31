@@ -30,23 +30,6 @@ except ImportError:
 # ────────────────────────────────────────────────────────────
 # INDEXACIÓN DEL PDF
 # ────────────────────────────────────────────────────────────
-CHAP_RE  = re.compile(r"Chapter\s+(\d+)\b")
-TOKEN_RE = re.compile(r"[a-záéíóúñü0-9]+", re.IGNORECASE)
-
-
-def find_pdf() -> Path:
-    if PDF_PATH.exists():
-        return PDF_PATH
-    pdfs = sorted(BASE.glob("*.pdf"))
-    if pdfs:
-        print(f"[index] Usando PDF alternativo: {pdfs[0].name}")
-        return pdfs[0]
-    sys.exit(
-        f"\n❌ No se encontró ningún PDF en:\n   {BASE}\n"
-        "   Coloca 'The Wills Eye Manual 7th.pdf' junto a main.py.\n"
-    )
-
-
 def build_index() -> dict:
     if INDEX_PATH.exists():
         try:
@@ -66,26 +49,46 @@ def build_index() -> dict:
     current_chapter = ""
     total_imgs = 0
 
+    # Regex mejorados
+    CHAP_RE       = re.compile(r"\bChapter\s+(\d+)\b")
+    SEC_START_RE  = re.compile(r"^\s*(\d{1,2})\.(\d{1,2})\b")   # "3.1 ..." al inicio de página
+
     for i, page in enumerate(doc):
         raw  = page.get_text("text") or ""
         text = re.sub(r"\s+", " ", raw).strip()
+        text_head = text[:200].lstrip()
 
-        m = CHAP_RE.search(text[:600])
-        if m:
-            new_ch = f"Chapter {m.group(1)}"
-            if not chapters or chapters[-1]["title"] != new_ch:
+        # 1) Detectar TODAS las menciones "Chapter N" en la página
+        chap_matches = CHAP_RE.findall(text)
+        for c in chap_matches:
+            new_ch = f"Chapter {c}"
+            if not any(ch["title"] == new_ch for ch in chapters):
                 chapters.append({"title": new_ch, "page": i + 1})
-                current_chapter = new_ch
+
+        # 2) Detectar "N.M" al inicio de página → capítulo N
+        sec_start = SEC_START_RE.match(text_head)
+        if sec_start:
+            ch_num = sec_start.group(1)
+            new_ch = f"Chapter {ch_num}"
+            if not any(ch["title"] == new_ch for ch in chapters):
+                chapters.append({"title": new_ch, "page": i + 1})
+
+        # 3) Actualizar current_chapter con prioridad
+        if chap_matches:
+            current_chapter = f"Chapter {chap_matches[-1]}"
+        elif sec_start:
+            current_chapter = f"Chapter {sec_start.group(1)}"
 
         pages.append({"page": i + 1, "text": text, "chapter": current_chapter})
 
+        # 4) Extracción de imágenes (bajé el mínimo de 100→60 px para captar más)
         try:
             imgs = sorted(page.get_images(full=True),
                           key=lambda x: -(x[2] * x[3]))[:3]
             for j, img in enumerate(imgs):
                 xref = img[0]
                 pix = fitz.Pixmap(doc, xref)
-                if pix.width < 100 or pix.height < 100:
+                if pix.width < 60 or pix.height < 60:
                     pix = None
                     continue
                 if pix.n - pix.alpha > 3:
@@ -107,45 +110,6 @@ def build_index() -> dict:
     INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     print(f"[index] ✅ {len(pages)} páginas · {len(chapters)} capítulos · {total_imgs} imágenes nuevas.")
     return index
-
-
-def tokenize(s: str) -> list[str]:
-    return [t for t in TOKEN_RE.findall(s.lower()) if len(t) > 2]
-
-
-def search(q: str, k: int = 5, chapter: str | None = None) -> list[dict]:
-    idx = get_index()
-    terms = tokenize(q)
-    if not terms:
-        return []
-    results = []
-    for p in idx["pages"]:
-        if chapter and p["chapter"] != chapter:
-            continue
-        tl = p["text"].lower()
-        if not tl:
-            continue
-        score = 0
-        first = None
-        for t in terms:
-            c = tl.count(t)
-            if c:
-                score += c
-                pos = tl.find(t)
-                if first is None or pos < first:
-                    first = pos
-        if score:
-            start = max(0, first - 120)
-            snippet = p["text"][start:start + 320]
-            results.append({
-                "page": p["page"],
-                "chapter": p["chapter"],
-                "text": snippet,
-                "score": score,
-            })
-    results.sort(key=lambda x: -x["score"])
-    return results[:k]
-
 
 # ────────────────────────────────────────────────────────────
 # FASTAPI
