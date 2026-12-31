@@ -1,1 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wills Eye Clinical Assistant</title>
+<style>
+:root{--navy:#08264b;--blue:#1264b2;--sky:#eaf3ff;--ink:#102544;--muted:#64748b;--line:#dce6f3;--paper:#fff;--bg:#f4f7fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial;color:var(--ink)}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-columns:248px 1fr}
+.sidebar{background:linear-gradient(180deg,#06264b,#031a36);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 5px 18px;border-bottom:1px solid #355477}
+.logo{width:42px;height:42px;border-radius:12px;background:#e6f1ff;color:#0b4c8e;display:grid;place-items:center;font-size:22px;font-weight:900}
+.brand strong{display:block;font-size:16px;line-height:1.15}.brand small{color:#b9cbe0;font-size:11px}
+.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#d8e5f5;text-align:left;padding:12px;border-radius:11px;display:flex;gap:12px;align-items:center;font-size:14px}
+.nav button span{width:22px;text-align:center;font-size:17px}.nav button.active,.nav button:hover{background:#1264b2;color:#fff}
+.mode{margin-top:auto;border-top:1px solid #355477;padding:18px 8px 6px}
+.mode h4{margin:0 0 12px;font-size:12px;color:#b9cbe0;text-transform:uppercase;letter-spacing:.08em}
+.mode label{display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-size:13px;line-height:1.35}
+.mode input{accent-color:#69b6ff;margin-top:3px}
+.sidebar-foot{font-size:11px;color:#9fb5cf;padding:6px 8px}
+main{padding:24px 28px 36px;min-width:0;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.search{flex:1;position:relative}
+.search input{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:15px 18px 15px 46px;outline:none;box-shadow:0 3px 12px #173c6610}
+.search:before{content:"⌕";position:absolute;left:17px;top:7px;font-size:27px;color:var(--blue)}
+.search input:focus,textarea:focus{border-color:#76aee6;box-shadow:0 0 0 3px #d9ebff}
+.pill{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:11px 14px;font-size:13px}
+.page-title h1{font-size:24px;margin:0}.page-title p{color:var(--muted);margin:5px 0 0;font-size:13px}
+.grid{display:grid;grid-template-columns:1.45fr .9fr;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 5px 18px #193b6508;min-width:0}
+.hero{background:linear-gradient(115deg,#e7f1ff,#f9fbff);display:grid;grid-template-columns:38% 1fr;overflow:hidden;padding:0;min-height:285px}
+.hero-art{background:radial-gradient(circle at 45% 45%,#c5e4ff,#d9eaff 55%,#eff6ff);display:grid;place-items:center;padding:12px}
+.hero-copy{padding:25px 24px 20px 12px}
+.eyebrow{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.hero h2{font-size:27px;line-height:1.14;margin:9px 0}
+.hero p{color:#4c607a;font-size:14px;line-height:1.5;margin:8px 0 15px}
+.case-input{display:flex;gap:8px;background:#fff;border:1px solid #cbdcf0;border-radius:13px;padding:8px}
+.case-input input{border:0;outline:0;min-width:0;flex:1;padding:6px;font-size:13px}
+.primary{border:0;background:var(--blue);color:#fff;border-radius:11px;padding:10px 15px;font-weight:700}
+.primary:hover{background:#084e91}
+.quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quick-actions button{border:1px solid #c9ddf5;background:#fff;color:#174d82;border-radius:22px;padding:8px 12px;font-size:12px}
+.daily h3,.card h3{margin:0 0 5px;font-size:16px}
+.daily .tag{display:inline-block;background:#e7f2ff;color:#155b9b;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700;margin:8px 0}
+.daily-body{display:grid;grid-template-columns:112px 1fr;gap:13px;align-items:center;margin:12px 0}
+.fundus{height:112px;border-radius:13px;background:radial-gradient(circle at 51% 48%,#f4c27e 0 3%,#c96a32 4% 24%,#9e4022 26% 45%,#5d251c 70%);position:relative;overflow:hidden}
+.daily p{font-size:12px;color:var(--muted);line-height:1.45;margin:4px 0}
+.btn-link{border:0;background:none;color:var(--blue);font-size:13px;font-weight:700;padding:5px 0}
+.lower{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:16px;margin-top:16px}
+.anatomy-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin-top:10px}
+.eye-svg{width:100%;max-height:185px}
+.structure-list{display:flex;flex-wrap:wrap;gap:6px}
+.structure-list button{border:1px solid var(--line);background:#f9fbff;border-radius:9px;padding:7px 9px;font-size:11px;color:#23476d}
+.structure-list button.selected{background:#e1efff;border-color:#78afe7;color:#064f92;font-weight:700}
+.detail-box{margin-top:10px;background:#f2f7fd;border-radius:12px;padding:10px;font-size:12px;line-height:1.45;color:#4c607a}
+.symptom-list{display:grid;margin-top:10px}
+.symptom-list button{display:flex;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid #edf1f7;background:#fff;text-align:left;padding:11px 4px;font-size:13px;color:var(--ink)}
+.symptom-list button:hover{color:var(--blue);background:#f8fbff}
+.view{display:none}.view.active{display:block}
+.panel{max-width:1000px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+textarea{width:100%;min-height:135px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:13px;outline:none}
+.result{background:#f5f9ff;border:1px solid #dce9f8;border-radius:13px;padding:15px;margin-top:14px;font-size:13px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;font-size:12px;cursor:pointer}
+.chips button:hover{background:#eef5ff}
+.chips button.selected{background:#e1efff;border-color:#78afe7;color:#064f92;font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.gallery .card{padding:10px}
+.gallery img{width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;background:#eef2f7}
+.notice{font-size:11px;color:#718198;margin-top:10px}
+.loading{color:#64748b;font-style:italic}
+@media(max-width:1050px){.shell{grid-template-columns:205px 1fr}.lower{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.shell{display:block}.sidebar{padding:12px}.nav{display:flex;overflow:auto}.mode,.sidebar-foot{display:none}
+main{padding:16px}.grid,.hero,.lower,.two-col{grid-template-columns:1fr}.gallery{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">W</div><div><strong>Wills Eye<br>Clinical Assistant</strong><small>Asistente clínico oftalmológico</small></div></div>
+ <nav class="nav" id="nav">
+  <button class="active" data-view="inicio"><span>⌂</span>Inicio</button>
+  <button data-view="analizar"><span>▢</span>Analizar caso</button>
+  <button data-view="sintomas"><span>⌕</span>Buscar síntomas</button>
+  <button data-view="anatomia"><span>◉</span>Anatomía ocular</button>
+  <button data-view="patologias"><span>▤</span>Patologías</button>
+  <button data-view="imagenes"><span>▧</span>Imágenes clínicas</button>
+  <button data-view="historial"><span>◷</span>Mi historial</button>
+ </nav>
+ <div class="mode"><h4>Modo de consulta</h4>
+  <label><input type="radio" name="mode" value="wills" checked><span><b>Wills Eye</b><br>Solo libro</span></label>
+  <label><input type="radio" name="mode" value="extended"><span><b>Ampliado</b><br>Libro + actualidad</span></label>
+ </div>
+ <div class="sidebar-foot">Conectado al Wills Eye Manual 7.ª ed.</div>
+</aside>
+<main>
+ <div class="topbar">
+  <div class="search"><input id="globalSearch" placeholder="Buscar síntomas, diagnósticos, estructuras… (Enter)"></div>
+  <button class="pill" id="bookmark">☆ Guardados</button>
+ </div>
 
+ <section class="view active" id="inicio">
+  <div class="grid">
+   <div class="card hero">
+    <div class="hero-art">
+     <svg viewBox="0 0 300 210" class="eye-svg"><defs><radialGradient id="iris"><stop stop-color="#182b43"/><stop offset=".35" stop-color="#367d8c"/><stop offset=".72" stop-color="#b4a66b"/><stop offset="1" stop-color="#45677b"/></radialGradient></defs><path d="M18 105 Q150 -5 282 105 Q150 215 18 105Z" fill="#fff" stroke="#8bb8df" stroke-width="5"/><ellipse cx="150" cy="105" rx="66" ry="72" fill="url(#iris)" stroke="#6b879a" stroke-width="4"/><ellipse cx="150" cy="105" rx="25" ry="31" fill="#071b2d"/><circle cx="130" cy="78" r="12" fill="#fff" opacity=".8"/></svg>
+    </div>
+    <div class="hero-copy"><div class="eyebrow">Consulta y aprendizaje clínico</div>
+     <h2>Tu aliado en el análisis oftalmológico</h2>
+     <p>Describe un caso, explora síntomas o consulta las estructuras del ojo.</p>
+     <div class="case-input"><input id="homeCase" placeholder="Ej. visión borrosa unilateral y metamorfopsia…"><button class="primary" id="homeAnalyze">Analizar →</button></div>
+     <div class="quick-actions"><button data-go="analizar">✦ Analizar caso</button><button data-go="sintomas">⌕ Buscar síntomas</button><button data-go="patologias">▣ Explorar patologías</button></div>
+    </div>
+   </div>
+   <div class="card daily"><div class="eyebrow">Aprendizaje diario</div><h3>Patología del día</h3><span class="tag">RETINA · EJEMPLO</span>
+    <div class="daily-body"><div class="fundus"></div><div><b>Degeneración macular asociada a la edad</b><p>Explora manifestaciones clínicas, evaluación y diagnósticos diferenciales.</p></div></div>
+    <button class="primary" data-go="patologias">Ver patología →</button>
+   </div>
+  </div>
+  <div class="lower">
+   <div class="card"><h3>◈ Anatomía ocular</h3><p class="notice">Selecciona una estructura.</p>
+    <div class="anatomy-wrap">
+     <svg viewBox="0 0 220 160" class="eye-svg"><path d="M20 80 Q95 -8 190 80 Q95 168 20 80Z" fill="#f4b17d" stroke="#b75c43" stroke-width="7"/><path d="M35 80 Q100 8 180 80 Q100 152 35 80Z" fill="#f8d7a4" stroke="#df8b50" stroke-width="4"/><ellipse cx="57" cy="80" rx="17" ry="30" fill="#d6eaff" stroke="#6ba6d5" stroke-width="4"/><ellipse cx="48" cy="80" rx="7" ry="17" fill="#5b9cb9"/><path d="M185 80 L216 80" stroke="#e6a45d" stroke-width="12" stroke-linecap="round"/><circle cx="120" cy="80" r="27" fill="#ed8e48" opacity=".8"/></svg>
+     <div class="structure-list" id="miniStructures"></div>
+    </div>
+    <div class="detail-box" id="structureDetail">Elige una estructura para ver una descripción breve.</div>
+   </div>
+   <div class="card"><h3>⌕ Síntomas frecuentes</h3><div class="symptom-list" id="homeSymptoms"></div></div>
+   <div class="card"><h3>▤ Caso clínico para practicar</h3>
+    <div><b>Ojo rojo y dolor ocular</b><p>Practica el abordaje inicial.</p><button class="btn-link" data-go="analizar">Resolver caso →</button></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view panel" id="analizar">
+  <div class="page-title"><div><h1>Analizar caso clínico</h1><p>Describe el caso con tus propias palabras.</p></div></div>
+  <div class="card">
+   <label for="caseText"><b>Descripción del caso</b></label>
+   <textarea id="caseText" placeholder="Edad, motivo de consulta, evolución, agudeza visual, hallazgos…"></textarea>
+   <div class="quick-actions"><button id="sampleCase">Cargar ejemplo</button><button class="primary" id="analyzeBtn">Organizar caso →</button></div>
+   <div id="caseResult" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="view panel" id="sintomas">
+  <div class="page-title"><div><h1>Buscar síntomas</h1><p>Selecciona un motivo de consulta.</p></div></div>
+  <div class="card"><div class="chips" id="symptomChips"></div><div class="result" id="symptomResult">Selecciona un síntoma.</div></div>
+ </section>
+
+ <section class="view panel" id="anatomia">
+  <div class="page-title"><div><h1>Atlas de anatomía ocular</h1></div></div>
+  <div class="card two-col">
+   <div><svg viewBox="0 0 420 270" style="width:100%"><path d="M25 135 Q205 -15 390 135 Q205 285 25 135Z" fill="#f2b47e" stroke="#b65c45" stroke-width="12"/><path d="M50 135 Q205 20 365 135 Q205 250 50 135Z" fill="#f8dcae" stroke="#db8c50" stroke-width="7"/><path d="M55 135 Q95 85 125 135 Q95 185 55 135" fill="#b8e0f4" stroke="#408bbd" stroke-width="5"/><ellipse cx="139" cy="135" rx="27" ry="43" fill="#e5f3ff" stroke="#7eaccb" stroke-width="5"/><path d="M164 135 Q190 78 247 135 Q190 192 164 135" fill="#e5a04f" opacity=".9"/><path d="M365 135 L415 135" stroke="#d59a4d" stroke-width="20" stroke-linecap="round"/><path d="M280 52 Q340 82 350 135 Q340 188 280 218" fill="none" stroke="#bb5e3e" stroke-width="8"/></svg>
+    <div class="detail-box" id="fullStructureDetail">Selecciona una estructura.</div></div>
+   <div><h3>Estructuras</h3><div class="structure-list" id="allStructures"></div></div>
+  </div>
+ </section>
+
+ <section class="view panel" id="patologias">
+  <div class="page-title"><div><h1>Biblioteca de patologías</h1><p>Capítulos del manual indexado.</p></div></div>
+  <div class="card"><div class="chips" id="specialtyChips"></div><div class="result" id="pathologyResult">Selecciona un capítulo.</div></div>
+ </section>
+
+ <section class="view panel" id="imagenes">
+  <div class="page-title"><div><h1>Imágenes clínicas</h1><p>Extraídas del PDF.</p></div></div>
+  <div class="card"><div class="chips" id="imageFilters"></div><div class="gallery" id="gallery"></div></div>
+ </section>
+
+ <section class="view panel" id="historial">
+  <div class="page-title"><div><h1>Mi historial</h1></div></div>
+  <div class="card"><div id="historyContent" class="result">Sin consultas guardadas.</div>
+   <button class="pill" id="clearHistory">Limpiar historial</button></div>
+ </section>
+</main></div>
+
+<script>
+const API = "";
+const esc = s => String(s ?? "").replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+
+async function apiGet(p){
+  const r = await fetch(API + p);
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function apiPost(p, b){
+  const r = await fetch(API + p, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(b)
+  });
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ── Navegación ── */
+const navButtons = [...document.querySelectorAll("[data-view]")];
+function go(v){
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("active", x.id === v));
+  navButtons.forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+navButtons.forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+/* ── Anatomía ── */
+const structures = {
+  "Córnea":"Tejido transparente anterior. Documenta transparencia, tinción, sensibilidad y regularidad.",
+  "Cristalino":"Estructura transparente que enfoca la luz sobre la retina.",
+  "Retina":"Tejido neurosensorial que convierte luz en señales nerviosas.",
+  "Mácula":"Región central de la retina responsable de la visión fina.",
+  "Nervio óptico":"Conduce la información visual desde la retina hacia el cerebro.",
+  "Iris":"Estructura pigmentada que regula el diámetro pupilar.",
+  "Pupila":"Abertura central del iris que regula la entrada de luz.",
+  "Conjuntiva":"Membrana mucosa que recubre la superficie anterior del ojo.",
+  "Esclera":"Capa externa resistente que da forma y protección.",
+  "Vítreo":"Gel transparente que ocupa la cavidad posterior.",
+  "Cámara anterior":"Espacio entre córnea e iris ocupado por humor acuoso.",
+  "Órbita":"Cavidad ósea que contiene el globo ocular."
+};
+function setStructure(name, detailId){
+  const box = document.getElementById(detailId);
+  box.innerHTML = esc(structures[name] || "—") + " <span class='loading'>· consultando manual…</span>";
+  apiGet(`/api/search?q=${encodeURIComponent(name)}&k=3`)
+    .then(d => {
+      if(d.hits && d.hits.length){
+        box.innerHTML = esc(structures[name]) + "<br><br><b>Pasajes del manual:</b><ul>" +
+          d.hits.map(h => `<li>[p. ${h.page}] ${esc(h.text.slice(0,220))}…</li>`).join("") + "</ul>";
+      } else {
+        box.innerHTML = esc(structures[name]);
+      }
+    })
+    .catch(() => { box.innerHTML = esc(structures[name]); });
+}
+function makeStructures(target, detailId){
+  const root = document.getElementById(target);
+  Object.keys(structures).forEach(name => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.addEventListener("click", () => {
+      root.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      setStructure(name, detailId);
+    });
+    root.appendChild(b);
+  });
+}
+makeStructures("miniStructures","structureDetail");
+makeStructures("allStructures","fullStructureDetail");
+
+/* ── Síntomas ── */
+const symptoms = ["Visión borrosa","Dolor ocular","Ojo rojo","Fotofobia","Diplopía",
+  "Moscas volantes","Fotopsias","Metamorfopsia","Pérdida súbita de visión"];
+const questions = {
+  "Visión borrosa":"¿Inicio súbito o progresivo? ¿Monocular o binocular? ¿Dolor, metamorfopsia o pérdida de campo?",
+  "Dolor ocular":"¿Superficial o profundo? ¿Fotofobia, náuseas, disminución visual, trauma?",
+  "Ojo rojo":"¿Dolor, secreción, fotofobia, lentes de contacto, ↓ visión?",
+  "Fotofobia":"¿Directa o consensual? ¿Con dolor, ojo rojo o visión borrosa?",
+  "Diplopía":"¿Monocular o binocular? ¿Horizontal, vertical o torsional?",
+  "Moscas volantes":"¿Nuevas o antiguas? ¿Fotopsias, sombra o cortina?",
+  "Fotopsias":"¿Monoculares? ¿Nuevas miodesopsias o defecto campimétrico?",
+  "Metamorfopsia":"¿Monocular? ¿Afecta líneas rectas? ¿↓ visión central?",
+  "Pérdida súbita de visión":"¿Monocular o binocular? ¿Dolor, defecto de campo, síntomas neurológicos?"
+};
+function renderSymptoms(target, asChips){
+  const root = document.getElementById(target);
+  symptoms.forEach(s => {
+    const b = document.createElement("button");
+    b.textContent = asChips ? s : s + "  ›";
+    b.addEventListener("click", () => {
+      if(asChips){
+        root.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+        b.classList.add("selected");
+        showSymptom(s);
+      } else {
+        document.getElementById("homeCase").value = s;
+        go("analizar");
+        document.getElementById("caseText").value = "Motivo de consulta: " + s;
+      }
+    });
+    root.appendChild(b);
+  });
+}
+renderSymptoms("homeSymptoms", false);
+renderSymptoms("symptomChips", true);
+
+async function showSymptom(s){
+  const box = document.getElementById("symptomResult");
+  box.innerHTML = `<b>${esc(s)}</b><p>${esc(questions[s]||"")}</p><p class="loading">Consultando el manual…</p>`;
+  try {
+    const d = await apiGet(`/api/search?q=${encodeURIComponent(s)}&k=4`);
+    if(!d.hits || !d.hits.length){
+      box.innerHTML += "<p>Sin coincidencias en el índice.</p>";
+      return;
+    }
+    box.innerHTML += "<b>Pasajes relacionados</b><ul>" +
+      d.hits.map(h => `<li>[p. ${h.page} · ${esc(h.chapter||"—")}] ${esc(h.text.slice(0,260))}…</li>`).join("") + "</ul>";
+  } catch(e){
+    box.innerHTML += `<p class="notice">Backend no disponible: ${esc(e.message)}</p>`;
+  }
+}
+
+/* ── Analizar caso ── */
+document.getElementById("sampleCase").addEventListener("click", () => {
+  document.getElementById("caseText").value =
+    "Paciente de 65 años con visión borrosa unilateral de evolución progresiva y metamorfopsia. Sin dolor. Pendiente de completar antecedentes y examen.";
+});
+document.getElementById("analyzeBtn").addEventListener("click", async () => {
+  const t = document.getElementById("caseText").value.trim();
+  const out = document.getElementById("caseResult");
+  if(!t){ out.innerHTML = "<div class='result'>Escribe un caso primero.</div>"; return; }
+  out.innerHTML = "<div class='result'><span class='loading'>Consultando el índice del manual…</span></div>";
+  try {
+    const d = await apiPost("/api/ask", {case_text: t, question:"", mode:"wills", k:6});
+    const src = (d.sources||[]).map(s =>
+      `<li><b>[p. ${s.page}]</b> ${esc(s.chapter||"")}<br><small>${esc((s.snippet||"").slice(0,240))}…</small></li>`
+    ).join("");
+    out.innerHTML = `<div class="result"><b>Respuesta</b><p>${esc(d.answer).replace(/\n/g,"<br>")}</p>
+      ${src ? `<b>Fuentes del manual</b><ol>${src}</ol>` : ""}</div>`;
+    saveHistory("Caso", d.answer);
+  } catch(e){
+    out.innerHTML = `<div class="result">No se pudo conectar: ${esc(e.message)}</div>`;
+  }
+});
+
+/* ── Patologías ── */
+async function loadSpecialties(){
+  const root = document.getElementById("specialtyChips");
+  root.innerHTML = "<span class='loading'>Cargando índice…</span>";
+  try {
+    const toc = await apiGet("/api/toc");
+    root.innerHTML = "";
+    const list = (toc.chapters||[]).map(c => c.title);
+    if(!list.length){
+      root.innerHTML = "<span class='notice'>No se detectaron capítulos.</span>";
+      return;
+    }
+    list.forEach(title => {
+      const b = document.createElement("button");
+      b.textContent = title;
+      b.addEventListener("click", () => {
+        root.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+        b.classList.add("selected");
+        loadChapter(title);
+      });
+      root.appendChild(b);
+    });
+  } catch(e){
+    root.innerHTML = `<span class="notice">No se pudo cargar el índice: ${esc(e.message)}</span>`;
+  }
+}
+async function loadChapter(ch){
+  const box = document.getElementById("pathologyResult");
+  box.innerHTML = `<b>${esc(ch)}</b><p class="loading">Buscando secciones…</p>`;
+  try {
+    const d = await apiGet(`/api/search?q=${encodeURIComponent(ch)}&k=6&chapter=${encodeURIComponent(ch)}`);
+    box.innerHTML = `<b>${esc(ch)}</b>` +
+      (d.hits && d.hits.length
+        ? "<ul>" + d.hits.map(h => `<li>[p. ${h.page}] ${esc(h.text.slice(0,260))}…</li>`).join("") + "</ul>"
+        : "<p>Sin pasajes para este capítulo.</p>");
+  } catch(e){
+    box.innerHTML = `<b>${esc(ch)}</b><p class="notice">Error: ${esc(e.message)}</p>`;
+  }
+}
+
+/* ── Imágenes ── */
+async function loadImages(chapter){
+  const gal = document.getElementById("gallery");
+  gal.innerHTML = "<p class='loading'>Cargando imágenes…</p>";
+  try {
+    const q = chapter ? `?chapter=${encodeURIComponent(chapter)}&limit=12` : "?limit=12";
+    const d = await apiGet("/api/images" + q);
+    gal.innerHTML = "";
+    (d.images||[]).forEach(img => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<img src="${img.url}" alt="p. ${img.page}" loading="lazy">
+        <b>p. ${img.page}</b>
+        <p class="notice">${esc(img.chapter||"")}</p>`;
+      gal.appendChild(card);
+    });
+    if(!(d.images||[]).length) gal.innerHTML = "<p class='notice'>Sin imágenes extraídas todavía.</p>";
+  } catch(e){
+    gal.innerHTML = `<p class="notice">No se pudieron cargar imágenes: ${esc(e.message)}</p>`;
+  }
+}
+async function initImageFilters(){
+  const root = document.getElementById("imageFilters");
+  root.innerHTML = `<button class="selected" data-ch="">Todas</button>`;
+  try {
+    const toc = await apiGet("/api/toc");
+    (toc.chapters||[]).forEach(ch => {
+      const b = document.createElement("button");
+      b.textContent = ch.title;
+      b.dataset.ch = ch.title;
+      root.appendChild(b);
+    });
+  } catch(e){}
+  root.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      root.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      loadImages(b.dataset.ch);
+    });
+  });
+  loadImages("");
+}
+
+/* ── Historial ── */
+function saveHistory(type, text){
+  const key = "wills_history_v1";
+  const arr = JSON.parse(localStorage.getItem(key) || "[]");
+  arr.unshift({type, text: text.slice(0,400), at: new Date().toLocaleString("es-ES")});
+  localStorage.setItem(key, JSON.stringify(arr.slice(0,30)));
+  renderHistory();
+}
+function renderHistory(){
+  const box = document.getElementById("historyContent");
+  const arr = JSON.parse(localStorage.getItem("wills_history_v1") || "[]");
+  box.innerHTML = arr.length
+    ? arr.map(h => `<div><b>${esc(h.type)}</b> · ${esc(h.at)}<br>${esc(h.text)}</div><hr>`).join("")
+    : "Sin consultas guardadas.";
+}
+document.getElementById("clearHistory").addEventListener("click", () => {
+  localStorage.removeItem("wills_history_v1");
+  renderHistory();
+});
+renderHistory();
+
+/* ── Búsqueda global ── */
+document.getElementById("globalSearch").addEventListener("keydown", async e => {
+  if(e.key !== "Enter") return;
+  const q = e.target.value.trim();
+  if(!q) return;
+  try {
+    const d = await apiGet(`/api/search?q=${encodeURIComponent(q)}&k=5`);
+    go("sintomas");
+    const box = document.getElementById("symptomResult");
+    box.innerHTML = `<b>Resultados para: ${esc(q)}</b>` +
+      (d.hits && d.hits.length
+        ? "<ul>" + d.hits.map(h => `<li>[p. ${h.page}] ${esc(h.text.slice(0,260))}…</li>`).join("") + "</ul>"
+        : "<p>Sin coincidencias.</p>");
+  } catch(err){
+    go("patologias");
+    document.getElementById("pathologyResult").textContent = "Error de búsqueda: " + err.message;
+  }
+});
+
+document.getElementById("bookmark").addEventListener("click", () => go("historial"));
+
+/* ── Arranque ── */
+loadSpecialties();
+initImageFilters();
+</script>
+</body></html>
