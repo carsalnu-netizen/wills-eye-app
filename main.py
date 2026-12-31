@@ -229,8 +229,16 @@ def api_ask(body: AskBody):
 # ────────────────────────────────────────────────────────────
 # ESTÁTICOS (imágenes + frontend)
 # ────────────────────────────────────────────────────────────
-if IMAGES_DIR.exists():
-    app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
+# FIX: forzar indexación ANTES de montar /images,
+#      para que la carpeta wills_images exista siempre.
+print("[startup] Preparando índice e imágenes (1-3 min la primera vez)…")
+get_index()                            # fuerza build_index() si no había caché
+IMAGES_DIR.mkdir(exist_ok=True)        # crea la carpeta aunque esté vacía
+n_imgs = len(list(IMAGES_DIR.glob("page_*.png")))
+print(f"[startup] Imágenes disponibles: {n_imgs}")
+
+# check_dir=False → montar aunque la carpeta esté vacía
+app.mount("/images", StaticFiles(directory=str(IMAGES_DIR), check_dir=False), name="images")
 
 if FRONTEND_DIR.exists() and (FRONTEND_DIR / "index.html").exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
